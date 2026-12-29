@@ -1,5 +1,7 @@
 package dev.xhue.geyserCommands;
 
+import dev.xhue.geyserCommands.core.CommandLists;
+import dev.xhue.geyserCommands.core.TabCompleteFilter;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -16,11 +18,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 public class CommandHandler implements CommandExecutor, TabCompleter {
     private final GeyserCommands plugin;
     private static final String PREFIX = ChatColor.DARK_AQUA + "GeyserCommands " + ChatColor.DARK_GRAY + "| " + ChatColor.RESET;
     private static final String NO_PERMISSION = PREFIX + ChatColor.RED + "You don't have permission to use this command.";
+    private static final String USAGE = "Usage: /geysercommands <add|list|remove|reload> [args]";
 
     public CommandHandler(GeyserCommands plugin) {
         this.plugin = plugin;
@@ -33,120 +38,118 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands <add|list|remove|reload> [args]");
+            sender.sendMessage(PREFIX + ChatColor.RED + USAGE);
             return true;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
-
         switch (sub) {
-            case "add": {
-                if (!sender.hasPermission(permission("add"))) {
-                    sender.sendMessage(NO_PERMISSION);
-                    return true;
-                }
-                String key = args.length < 2 ? null : TabCompleteFilter.normalize(args[1]);
-                if (key == null) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands add <command>");
-                    return true;
-                }
-                File commandsFile = new File(plugin.getDataFolder(), "commands.yml");
-                FileConfiguration config = YamlConfiguration.loadConfiguration(commandsFile);
-                List<String> commands = new ArrayList<>(config.getStringList("bedrock-commands"));
-                for (String existing : commands) {
-                    if (key.equals(TabCompleteFilter.normalize(existing))) {
-                        sender.sendMessage(PREFIX + ChatColor.YELLOW + "Command '" + key + "' is already in the list.");
-                        return true;
-                    }
-                }
-                commands.add(TabCompleteFilter.toYmlEntry(key));
-                config.set("bedrock-commands", commands);
-                try {
-                    config.save(commandsFile);
-                } catch (IOException e) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "An error occurred while saving the command. Try deleting the commands.yml file.");
-                    plugin.getLogger().warning("Could not save " + commandsFile.getPath() + ": " + e);
-                    return true;
-                }
-                plugin.loadCommandsConfig();
-                int refreshed = plugin.refreshBedrockPlayers().size();
-                sender.sendMessage(PREFIX + ChatColor.GREEN + "Command '" + key + "' has been added successfully!"
-                        + refreshedSuffix(refreshed));
-                return true;
-            }
-
-            case "list": {
-                if (!sender.hasPermission(permission("list"))) {
-                    sender.sendMessage(NO_PERMISSION);
-                    return true;
-                }
-                List<String> listCommands = plugin.getCommandsConfig().getStringList("bedrock-commands");
-                if (listCommands.isEmpty()) {
-                    sender.sendMessage(PREFIX + ChatColor.YELLOW + "No Bedrock commands have been added yet.");
-                    return true;
-                }
-                sender.sendMessage(PREFIX + "\n" + ChatColor.GOLD + "Bedrock Commands List" + ChatColor.DARK_GRAY + " [" + ChatColor.GRAY + listCommands.size() + ChatColor.DARK_GRAY + "]:");
-                for (String cmd : listCommands) {
-                    String shown = cmd.startsWith("/") ? cmd : "/" + cmd;
-                    sender.sendMessage(ChatColor.DARK_GRAY + "| " + ChatColor.GRAY + "- " + ChatColor.WHITE + shown);
-                }
-                return true;
-            }
-
-            case "remove": {
-                if (!sender.hasPermission(permission("remove"))) {
-                    sender.sendMessage(NO_PERMISSION);
-                    return true;
-                }
-                String key = args.length < 2 ? null : TabCompleteFilter.normalize(args[1]);
-                if (key == null) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands remove <command>");
-                    return true;
-                }
-                File commandsFile = new File(plugin.getDataFolder(), "commands.yml");
-                FileConfiguration config = YamlConfiguration.loadConfiguration(commandsFile);
-                List<String> commands = new ArrayList<>(config.getStringList("bedrock-commands"));
-                // Removes every spelling of the entry: "spawn", "/spawn", "Spawn"
-                if (!commands.removeIf(existing -> key.equals(TabCompleteFilter.normalize(existing)))) {
-                    sender.sendMessage(PREFIX + ChatColor.YELLOW + "Command '" + key + "' is not in the list.");
-                    return true;
-                }
-                config.set("bedrock-commands", commands);
-                try {
-                    config.save(commandsFile);
-                } catch (IOException e) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "An error occurred while removing the command. Try deleting the commands.yml file.");
-                    plugin.getLogger().warning("Could not save " + commandsFile.getPath() + ": " + e);
-                    return true;
-                }
-                plugin.loadCommandsConfig();
-                int refreshed = plugin.refreshBedrockPlayers().size();
-                sender.sendMessage(PREFIX + ChatColor.GREEN + "Command '" + key + "' has been removed successfully!"
-                        + refreshedSuffix(refreshed));
-                return true;
-            }
-
-            case "reload": {
-                if (!sender.hasPermission(permission("reload"))) {
-                    sender.sendMessage(NO_PERMISSION);
-                    return true;
-                }
-                plugin.loadCommandsConfig();
-                // Geyser rebuilds the Bedrock command list from each new Java command tree, so a resend is
-                // enough. Players no longer have to rejoin.
-                List<Player> refreshed = plugin.refreshBedrockPlayers();
-                for (Player player : refreshed) {
-                    player.sendMessage(PREFIX + ChatColor.GRAY + "Your command suggestions have been updated.");
-                }
-                sender.sendMessage(PREFIX + ChatColor.GREEN + "Configuration reloaded successfully!"
-                        + refreshedSuffix(refreshed.size()));
-                return true;
-            }
-
-            default:
-                sender.sendMessage(PREFIX + ChatColor.RED + "Unknown subcommand. Usage: /geysercommands <add|list|remove|reload> [args]");
-                return true;
+            case "add", "remove" -> edit(sender, args, sub.equals("add"));
+            case "list" -> list(sender);
+            case "reload" -> reload(sender);
+            default -> sender.sendMessage(PREFIX + ChatColor.RED + "Unknown subcommand. " + USAGE);
         }
+        return true;
+    }
+
+    /** /geysercommands add|remove <command> [group] */
+    private void edit(CommandSender sender, String[] args, boolean add) {
+        String sub = add ? "add" : "remove";
+        if (!sender.hasPermission(permission(sub))) {
+            sender.sendMessage(NO_PERMISSION);
+            return;
+        }
+        String key = args.length < 2 ? null : TabCompleteFilter.normalize(args[1]);
+        if (key == null || args.length > 3) {
+            sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands " + sub + " <command> [group]");
+            return;
+        }
+        String group = null;
+        if (args.length == 3) {
+            group = CommandLists.normalizeGroup(args[2]);
+            if (group == null) {
+                sender.sendMessage(PREFIX + ChatColor.RED + "Invalid group name '" + args[2]
+                        + "'. Use letters, digits, '-' and '_' only.");
+                return;
+            }
+        }
+        String path = group == null ? CommandLists.GLOBAL_KEY : CommandLists.BY_GROUP_KEY + "." + group;
+        String where = group == null ? "the list" : "the list for group " + group;
+
+        // Edit through Bukkit's YAML API, which keeps the comments in commands.yml
+        File commandsFile = new File(plugin.getDataFolder(), "commands.yml");
+        FileConfiguration config = YamlConfiguration.loadConfiguration(commandsFile);
+        List<String> current = config.getStringList(path);
+        Optional<List<String>> changed = add ? CommandLists.withAdded(current, key) : CommandLists.withRemoved(current, key);
+        if (changed.isEmpty()) {
+            sender.sendMessage(PREFIX + ChatColor.YELLOW + "Command '" + key + "' is " + (add ? "already" : "not") + " in " + where + ".");
+            return;
+        }
+        // An empty group list is removed rather than left as [], and so is an empty group section
+        config.set(path, group != null && changed.get().isEmpty() ? null : changed.get());
+        if (group != null && config.getConfigurationSection(CommandLists.BY_GROUP_KEY) != null
+                && config.getConfigurationSection(CommandLists.BY_GROUP_KEY).getKeys(false).isEmpty()) {
+            config.set(CommandLists.BY_GROUP_KEY, null);
+        }
+        try {
+            config.save(commandsFile);
+        } catch (IOException e) {
+            sender.sendMessage(PREFIX + ChatColor.RED + "An error occurred while saving commands.yml. Try deleting the commands.yml file.");
+            plugin.getLogger().warning("Could not save " + commandsFile.getPath() + ": " + e);
+            return;
+        }
+        plugin.loadCommandsConfig();
+        int refreshed = plugin.refreshBedrockPlayers().size();
+        sender.sendMessage(PREFIX + ChatColor.GREEN + "Command '" + key + "' has been " + (add ? "added to " : "removed from ")
+                + where + "." + refreshedSuffix(refreshed));
+        if (group != null && !plugin.isLuckPermsPresent()) {
+            sender.sendMessage(PREFIX + ChatColor.YELLOW + "LuckPerms is not installed, so group lists are not used.");
+        }
+    }
+
+    private void list(CommandSender sender) {
+        if (!sender.hasPermission(permission("list"))) {
+            sender.sendMessage(NO_PERMISSION);
+            return;
+        }
+        CommandLists lists = plugin.getCommandLists();
+        if (lists.global().isEmpty() && !lists.hasGroupLists()) {
+            sender.sendMessage(PREFIX + ChatColor.YELLOW + "No Bedrock commands have been added yet.");
+            return;
+        }
+        sender.sendMessage(PREFIX + "\n" + ChatColor.GOLD + "Bedrock Commands List" + ChatColor.DARK_GRAY + " ["
+                + ChatColor.GRAY + lists.global().size() + ChatColor.DARK_GRAY + "]:");
+        sendEntries(sender, lists.global());
+
+        for (Map.Entry<String, List<String>> group : lists.byGroup().entrySet()) {
+            sender.sendMessage(ChatColor.GOLD + "Group " + ChatColor.WHITE + group.getKey() + ChatColor.DARK_GRAY + " ["
+                    + ChatColor.GRAY + group.getValue().size() + ChatColor.DARK_GRAY + "]"
+                    + (plugin.isLuckPermsPresent() ? "" : ChatColor.YELLOW + " (ignored: LuckPerms is not installed)")
+                    + ChatColor.DARK_GRAY + ":");
+            sendEntries(sender, group.getValue());
+        }
+    }
+
+    private static void sendEntries(CommandSender sender, List<String> entries) {
+        for (String cmd : entries) {
+            String shown = cmd.startsWith("/") ? cmd : "/" + cmd;
+            sender.sendMessage(ChatColor.DARK_GRAY + "| " + ChatColor.GRAY + "- " + ChatColor.WHITE + shown);
+        }
+    }
+
+    private void reload(CommandSender sender) {
+        if (!sender.hasPermission(permission("reload"))) {
+            sender.sendMessage(NO_PERMISSION);
+            return;
+        }
+        plugin.loadCommandsConfig();
+        // Geyser rebuilds the Bedrock command list from each new Java command tree, so a resend is
+        // enough. Players no longer have to rejoin.
+        List<Player> refreshed = plugin.refreshBedrockPlayers();
+        for (Player player : refreshed) {
+            player.sendMessage(PREFIX + ChatColor.GRAY + "Your command suggestions have been updated.");
+        }
+        sender.sendMessage(PREFIX + ChatColor.GREEN + "Configuration reloaded successfully!" + refreshedSuffix(refreshed.size()));
     }
 
     private static String refreshedSuffix(int refreshed) {
@@ -168,9 +171,22 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 }
             }
             return subcommands;
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("remove") && sender.hasPermission(permission("remove"))) {
-            // Suggest commands for the "remove" subcommand
-            return plugin.getCommandsConfig().getStringList("bedrock-commands");
+        }
+        boolean add = args[0].equalsIgnoreCase("add");
+        boolean remove = args[0].equalsIgnoreCase("remove");
+        if (!(add && sender.hasPermission(permission("add"))) && !(remove && sender.hasPermission(permission("remove")))) {
+            return Collections.emptyList();
+        }
+        CommandLists lists = plugin.getCommandLists();
+        if (args.length == 2 && remove) {
+            // Commands from every list, so "remove <command> <group>" can be completed too
+            List<String> entries = new ArrayList<>(lists.global());
+            lists.byGroup().values().forEach(entries::addAll);
+            return entries.stream().distinct().toList();
+        }
+        if (args.length == 3) {
+            // Existing group names
+            return new ArrayList<>(lists.byGroup().keySet());
         }
         return Collections.emptyList();
     }

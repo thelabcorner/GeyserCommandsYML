@@ -1,4 +1,4 @@
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommands.core;
 
 import java.util.ArrayList;
 import java.util.Collection;

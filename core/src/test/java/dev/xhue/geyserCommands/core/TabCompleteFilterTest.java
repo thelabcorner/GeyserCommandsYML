@@ -1,7 +1,7 @@
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommands.core;
 
-import dev.xhue.geyserCommands.TabCompleteFilter.Mode;
-import dev.xhue.geyserCommands.TabCompleteFilter.Result;
+import dev.xhue.geyserCommands.core.TabCompleteFilter.Mode;
+import dev.xhue.geyserCommands.core.TabCompleteFilter.Result;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,11 @@
 package dev.xhue.geyserCommands;
 
+import dev.xhue.geyserCommands.core.CommandLists;
+import dev.xhue.geyserCommands.core.GroupProvider;
+import dev.xhue.geyserCommands.core.TabCompleteFilter;
+import dev.xhue.geyserCommands.core.TabCompleteSettings;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -16,20 +21,26 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class GeyserCommands extends JavaPlugin implements Listener {
     /** The plugin's earlier name. Paper kept its data in plugins/GeyserCommandsYML/. */
     static final String LEGACY_NAME = "GeyserCommandsYML";
 
+    /** The Geyser extension's id. Running it next to this plugin filters the same list twice. */
+    static final String EXTENSION_ID = "geysercommands";
+
     private FileConfiguration commandsConfig;
     // Raw entries as written in the files. TabCompleteFilter normalizes them exactly once: normalizing
     // twice would turn "//wand" into "wand".
-    private List<String> bedrockCommands = Collections.emptyList();
-    private List<String> tabCompleteIgnore = Collections.emptyList();
-    private TabCompleteFilter.Mode tabCompleteMode = TabCompleteFilter.Mode.YML;
+    private CommandLists commandLists = CommandLists.EMPTY;
+    private TabCompleteSettings settings = TabCompleteSettings.DEFAULTS;
+    // LuckPerms groups for bedrock-commands-by-group; NONE when LuckPerms is not installed
+    private GroupProvider groupProvider = GroupProvider.NONE;
+    private boolean luckPermsPresent = false;
     // Cache plugin presence and debug status
     private boolean floodgatePresent = false;
     private boolean geyserPresent = false;
@@ -56,6 +67,7 @@ public class GeyserCommands extends JavaPlugin implements Listener {
         // Check for Floodgate and Geyser *once*
         floodgatePresent = getServer().getPluginManager().isPluginEnabled("floodgate");
         geyserPresent = getServer().getPluginManager().isPluginEnabled("Geyser-Spigot");
+        setUpLuckPerms();
 
         // Load commands configuration and cache settings
         loadCommandsConfig();
@@ -82,6 +94,43 @@ public class GeyserCommands extends JavaPlugin implements Listener {
         if (getServer().getPluginManager().getPlugin(LEGACY_NAME) != null) {
             getLogger().warning("The old " + LEGACY_NAME + " plugin is also installed. It registers the same"
                     + " command and filters the same list. Remove its jar from the plugins folder.");
+        }
+        warnIfExtensionInstalled();
+    }
+
+    /**
+     * Connects to LuckPerms if it is enabled. Every LuckPerms type lives in {@link LuckPermsGroupProvider}, which is
+     * only loaded here, so a missing LuckPerms never breaks this plugin.
+     */
+    private void setUpLuckPerms() {
+        groupProvider = GroupProvider.NONE;
+        luckPermsPresent = false;
+        if (!getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
+            return;
+        }
+        try {
+            groupProvider = LuckPermsGroupProvider.create(getLogger(), () -> debugEnabled);
+            luckPermsPresent = true;
+            getLogger().info("LuckPerms detected. Group lists (" + CommandLists.BY_GROUP_KEY + ") in commands.yml are enabled.");
+        } catch (RuntimeException | LinkageError e) {
+            getLogger().warning("LuckPerms is installed but its API could not be used, so group lists are disabled: " + e);
+        }
+    }
+
+    private void warnIfExtensionInstalled() {
+        if (!geyserPresent) {
+            return;
+        }
+        try {
+            if (GeyserApi.api().extensionManager().extension(EXTENSION_ID) != null) {
+                getLogger().warning("The GeyserCommands Geyser extension is also installed in Geyser-Spigot. Use either"
+                        + " the plugin or the extension on one server, not both. Remove the extension from"
+                        + " plugins/Geyser-Spigot/extensions/.");
+            }
+        } catch (RuntimeException | LinkageError e) {
+            if (debugEnabled) {
+                getLogger().warning("Could not check Geyser's extensions: " + e);
+            }
         }
     }
 
@@ -150,35 +199,48 @@ public class GeyserCommands extends JavaPlugin implements Listener {
         // Load commands configuration
         commandsConfig = YamlConfiguration.loadConfiguration(commandsFile);
 
-        // Cache debug setting *before* using it for logging
-        // Reload config first to get the latest value
+        // Reload config first to get the latest value. getValues(false) does not include the jar's defaults, and the
+        // shared parser's defaults are the same values.
         reloadConfig();
-        debugEnabled = getConfig().getBoolean("debug", false);
-
-        String rawMode = getConfig().getString("bedrock-tab-complete", "yml");
-        tabCompleteMode = TabCompleteFilter.Mode.parse(rawMode).orElseGet(() -> {
-            getLogger().warning("Unknown bedrock-tab-complete value '" + rawMode + "' in config.yml."
-                    + " Use yml, all or off. Using yml.");
-            return TabCompleteFilter.Mode.YML;
-        });
-        if (!getConfig().isSet("bedrock-tab-complete")) {
+        settings = TabCompleteSettings.fromMap(toMap(getConfig()), message -> getLogger().warning("config.yml: " + message));
+        debugEnabled = settings.debug();
+        if (!settings.modeSet()) {
             getLogger().info("config.yml has no bedrock-tab-complete setting, so the default (yml) is used."
                     + " The default config.yml in the plugin jar documents the new options.");
         }
-        tabCompleteIgnore = List.copyOf(getConfig().getStringList("bedrock-tab-complete-ignore"));
-        bedrockCommands = List.copyOf(commandsConfig.getStringList("bedrock-commands"));
 
-        List<String> normalized = TabCompleteFilter.normalizeAll(bedrockCommands);
+        commandLists = CommandLists.fromMap(toMap(commandsConfig), message -> getLogger().warning("commands.yml: " + message));
+
+        List<String> normalized = TabCompleteFilter.normalizeAll(commandLists.global());
         getLogger().info("Loaded " + normalized.size() + " commands for Bedrock players from commands.yml."
-                + " Tab-complete mode: " + tabCompleteMode.name().toLowerCase(Locale.ROOT) + ".");
+                + " Tab-complete mode: " + settings.mode().name().toLowerCase(Locale.ROOT) + ".");
+        if (commandLists.hasGroupLists()) {
+            if (luckPermsPresent) {
+                getLogger().info("Group lists for: " + String.join(", ", commandLists.byGroup().keySet()) + ".");
+            } else {
+                getLogger().warning(CommandLists.BY_GROUP_KEY + " is set in commands.yml, but LuckPerms is not installed,"
+                        + " so the group lists are ignored.");
+            }
+        }
         if (debugEnabled) {
             getLogger().info("Debug mode enabled. commands.yml entries after normalizing: " + normalized);
         }
     }
 
+    /** Converts a Bukkit configuration section to plain maps and lists for the shared parsers. */
+    static Map<String, Object> toMap(ConfigurationSection section) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : section.getValues(false).entrySet()) {
+            Object value = entry.getValue();
+            map.put(entry.getKey(), value instanceof ConfigurationSection child ? toMap(child) : value);
+        }
+        return map;
+    }
+
     @EventHandler
     public void onPlayerCommandSend(PlayerCommandSendEvent event) {
-        if (tabCompleteMode == TabCompleteFilter.Mode.OFF) {
+        TabCompleteSettings current = settings;
+        if (current.mode() == TabCompleteFilter.Mode.OFF) {
             return;
         }
         Player player = event.getPlayer();
@@ -186,13 +248,17 @@ public class GeyserCommands extends JavaPlugin implements Listener {
             return;
         }
 
+        // Global list plus the lists of the player's LuckPerms groups. LuckPerms is only asked when group lists exist.
+        CommandLists.Selection selection = commandLists.select(player.getUniqueId(), groupProvider);
+
         int before = event.getCommands().size();
         // Removes entries only. Paper ignores names added to this collection.
         TabCompleteFilter.Result result = TabCompleteFilter.apply(
-                tabCompleteMode, event.getCommands(), bedrockCommands, tabCompleteIgnore);
+                current.mode(), event.getCommands(), selection.entries(), current.ignore());
 
         if (debugEnabled) {
-            getLogger().info("Bedrock player " + player.getName() + " (mode " + tabCompleteMode.name().toLowerCase(Locale.ROOT)
+            getLogger().info("Bedrock player " + player.getName() + " (mode " + current.mode().name().toLowerCase(Locale.ROOT)
+                    + (selection.groups().isEmpty() ? "" : ", groups " + selection.groups())
                     + "): kept " + result.kept().size() + " of " + before + " commands: " + result.kept());
             if (!result.unmatchedYml().isEmpty()) {
                 getLogger().info("commands.yml entries not sent to " + player.getName()
@@ -252,5 +318,13 @@ public class GeyserCommands extends JavaPlugin implements Listener {
 
     public FileConfiguration getCommandsConfig() {
         return commandsConfig;
+    }
+
+    public CommandLists getCommandLists() {
+        return commandLists;
+    }
+
+    public boolean isLuckPermsPresent() {
+        return luckPermsPresent;
     }
 }

@@ -2,9 +2,10 @@ name: GeyserCommands
 version: ${version}
 main: dev.xhue.geyserCommands.GeyserCommands
 api-version: '26.4'
-# Either one is enough to detect Bedrock players. Floodgate is the one that works on a
-# backend server behind a proxy that runs Geyser.
-softdepend: [floodgate, Geyser-Spigot]
+# Either Floodgate or Geyser-Spigot is enough to detect Bedrock players. Floodgate is
+# the one that works on a backend server behind a proxy that runs Geyser.
+# LuckPerms is optional and enables the per-group lists in commands.yml.
+softdepend: [floodgate, Geyser-Spigot, LuckPerms]
 description: Controls which commands Bedrock players (Geyser/Floodgate) see in command suggestions.
 author: xhue
 
