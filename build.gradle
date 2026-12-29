@@ -83,8 +83,11 @@ tasks {
 
         // Add Geyser and Floodgate plugins to test environment
         downloadPlugins {
-            modrinth("geyser", "2.13.0-b1358")
-            modrinth("floodgate", "2.2.8-b72")
+            // Modrinth version id of Geyser-Spigot 2.13.0-b1358. The version number alone also matches the
+            // Fabric, NeoForge, Velocity and BungeeCord builds, and run-paper picked the Fabric jar.
+            modrinth("geyser", "sr29EQAG")
+            // Floodgate for Spigot is not on Modrinth (only Fabric and NeoForge), so use GeyserMC's download API
+            url("https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/143/downloads/spigot")
             // -PnoLuckPerms starts the server without LuckPerms
             if (!project.hasProperty('noLuckPerms')) {
                 modrinth("luckperms", "v5.5.95-bukkit")
