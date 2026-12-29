@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id("xyz.jpenilla.run-paper") version "2.3.1"
+    id("xyz.jpenilla.run-paper") version "3.2.0"
 }
 
 group = 'dev.xhue'
@@ -8,13 +8,10 @@ version = '1.1-SNAPSHOT'
 
 repositories {
     mavenCentral()
+    // Spigot/Paper API snapshots (spigot-api is published here for 26.x)
     maven {
-        name = "spigotmc-repo"
-        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
-    }
-    maven {
-        name = "sonatype"
-        url = "https://oss.sonatype.org/content/groups/public/"
+        name = "papermc"
+        url = "https://repo.papermc.io/repository/maven-public/"
     }
     // Add repositories for Geyser and Floodgate
     maven {
@@ -23,25 +20,25 @@ repositories {
 }
 
 dependencies {
-    compileOnly("org.spigotmc:spigot-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT")
 
     // Geyser API
-    compileOnly('org.geysermc.geyser:api:2.7.0-SNAPSHOT')
+    compileOnly('org.geysermc.geyser:api:2.13.0-SNAPSHOT')
 
     // Floodgate API
-    compileOnly('org.geysermc.floodgate:api:2.2.4-SNAPSHOT')
+    compileOnly('org.geysermc.floodgate:api:2.2.5-SNAPSHOT')
 
 }
 
 tasks {
     runServer {
         // Configure the Minecraft version for our task
-        minecraftVersion("1.21")
+        minecraftVersion("26.4.1")
 
         // Add Geyser and Floodgate plugins to test environment
         downloadPlugins {
-            modrinth("geyser", "2.2.0")
-            modrinth("floodgate", "2.2.0")
+            modrinth("geyser", "2.13.0-b1358")
+            modrinth("floodgate", "2.2.8-b72")
         }
     }
 }

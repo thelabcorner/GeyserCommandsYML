@@ -29,7 +29,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands <add|list|reload> [args]");
+            sender.sendMessage(PREFIX + ChatColor.RED + "Usage: /geysercommands <add|list|remove|reload> [args]");
             return true;
         }
 
@@ -129,7 +129,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 return true;
 
             default:
-                sender.sendMessage(PREFIX + ChatColor.RED + "Unknown subcommand. Usage: /geysercommands <add|list|reload> [args]");
+                sender.sendMessage(PREFIX + ChatColor.RED + "Unknown subcommand. Usage: /geysercommands <add|list|remove|reload> [args]");
                 return true;
         }
     }
