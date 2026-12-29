@@ -28,6 +28,15 @@ dependencies {
     // Floodgate API
     compileOnly('org.geysermc.floodgate:api:2.2.5-SNAPSHOT')
 
+    // Unit tests for the Bukkit-free filter logic (latest JUnit 5 release)
+    testImplementation(platform('org.junit:junit-bom:5.14.5'))
+    testImplementation('org.junit.jupiter:junit-jupiter')
+    // Gradle 9 no longer adds the launcher automatically
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher')
+}
+
+test {
+    useJUnitPlatform()
 }
 
 tasks {
