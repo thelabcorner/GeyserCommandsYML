@@ -1,0 +1,30 @@
+# GeyserCommands - Custom commands list for Bedrock players
+# Add commands to this list that you want to suggest to Bedrock players
+
+bedrock-commands:
+  - "help"
+  - "spawn"
+  - "warp"
+  - "shop"
+  - "vote"
+  - "tpa"
+  - "home"
+  - "sethome"
+  - "rtp"
+  - "wild"
+  - "etc"
+  # Add your custom commands here
+
+# Optional, Paper plugin with LuckPerms only: extra commands for members of a
+# LuckPerms group, including players who get the group through inheritance.
+# A player gets the bedrock-commands list above plus the lists of all their
+# groups. The usual rules still apply: a command is only shown if it exists on
+# the server and the player has permission to use it.
+# Remove the # signs to use it. The Geyser extension keeps this section but
+# ignores it.
+# bedrock-commands-by-group:
+#   vip:
+#     - "fly"
+#     - "nick"
+#   staff:
+#     - "vanish"

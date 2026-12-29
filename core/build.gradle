@@ -1,0 +1,12 @@
+plugins {
+    id 'java-library'
+}
+
+// Bukkit-free code shared by the Paper plugin and the Geyser extension: the tab-complete filter,
+// entry normalization, mode parsing and the commands.yml / config.yml parsing.
+// It has no runtime dependencies so it can be bundled into both jars as is.
+
+dependencies {
+    // Only to check that CommandsYamlWriter output parses back
+    testImplementation('org.yaml:snakeyaml:2.7')
+}

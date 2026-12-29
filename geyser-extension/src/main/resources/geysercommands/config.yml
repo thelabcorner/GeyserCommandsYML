@@ -1,0 +1,34 @@
+# GeyserCommands extension configuration
+# Uses the same keys as the Paper plugin's config.yml, so you can copy settings
+# between them. Keys that only the Paper plugin uses (bstats and the *-permission
+# keys) are ignored here.
+
+# Debug mode - logs, for each Bedrock player, which commands were kept.
+debug: false
+
+# Which commands Bedrock players see in command suggestions (tab-complete).
+# This only hides suggestions. It does not stop anyone running a command; use
+# permissions for that. A command is never suggested if the server did not send
+# it to the player, which already filters out commands they lack permission for.
+#   yml - only the commands listed in commands.yml (default)
+#   all - every command the server sends, except namespaced duplicates
+#         (essentials:spawn is hidden when spawn exists) and the
+#         bedrock-tab-complete-ignore list below. commands.yml entries are
+#         always kept in this mode.
+#   off - change nothing.
+# After changing this, run /geysercommands reload. The new list applies the next
+# time the server sends its command list to a player (rejoin, server switch, or
+# a permission change).
+bedrock-tab-complete: yml
+
+# Commands to hide from Bedrock players. Only used when bedrock-tab-complete is all.
+# Write them as you would type them, with or without the leading slash. They are
+# matched against the full name, so to hide a namespaced command that has no plain
+# version, write namespace:command.
+bedrock-tab-complete-ignore: []
+#  - "me"
+#  - "teammsg"
+#  - "trigger"
+
+# Command permissions (fixed): geysercommands.add, geysercommands.list,
+# geysercommands.remove and geysercommands.reload. The console always has them.

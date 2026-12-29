@@ -1,14 +1,17 @@
-name: GeyserCommandsYML
+name: GeyserCommands
 version: ${version}
-main: dev.xhue.geyserCommandsYML.GeyserCommandsYML
+main: dev.xhue.geyserCommands.GeyserCommands
 api-version: '26.4'
-depend: [Geyser-Spigot, floodgate]
-description: Provides custom command suggestions for Bedrock players.
+# Either Floodgate or Geyser-Spigot is enough to detect Bedrock players. Floodgate is
+# the one that works on a backend server behind a proxy that runs Geyser.
+# LuckPerms is optional and enables the per-group lists in commands.yml.
+softdepend: [floodgate, Geyser-Spigot, LuckPerms]
+description: Controls which commands Bedrock players (Geyser/Floodgate) see in command suggestions.
 author: xhue
 
 commands:
   geysercommands:
-    description: This is the default command for GeyserCommands
+    description: Manage the commands Bedrock players see in command suggestions
     usage: /geysercommands <add|list|remove|reload> [args]
     permission: geysercommands.reload
     aliases: [geysercommandsyml, gcyml]

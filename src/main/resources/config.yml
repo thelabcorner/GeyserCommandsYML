@@ -1,7 +1,40 @@
 # GeyserCommands Plugin Configuration
 
-# Debug mode - additional logging information
+# Debug mode - additional logging information. Also logs, for each Bedrock player,
+# which commands were kept and which commands.yml entries were not sent.
 debug: false
 
-# Reload command permission
+# Send anonymous usage statistics to bStats (https://bstats.org).
+bstats: true
+
+# Which commands Bedrock players see in command suggestions (tab-complete).
+# This only hides suggestions. It does not stop anyone running a command; use
+# permissions for that. A command is never suggested to a player who lacks its
+# permission, or a command the server does not have.
+#   yml - only the commands listed in commands.yml (default)
+#   all - every command the player may use, except namespaced duplicates
+#         (essentials:spawn is hidden when spawn exists) and the
+#         bedrock-tab-complete-ignore list below. commands.yml entries are
+#         always kept in this mode.
+#   off - change nothing. Bedrock players get the same list as Java players.
+# After changing this, run /geysercommands reload.
+bedrock-tab-complete: yml
+
+# Commands to hide from Bedrock players. Only used when bedrock-tab-complete is all.
+# Write them as you would type them, with or without the leading slash. They are
+# matched against the full name, so to hide a namespaced command that has no plain
+# version, write namespace:command.
+bedrock-tab-complete-ignore: []
+#  - "me"
+#  - "teammsg"
+#  - "trigger"
+
+# Permission needed for /geysercommands reload. plugin.yml also sets it as the
+# permission of /geysercommands itself, so every subcommand needs it as well.
 reload-permission: geysercommands.reload
+
+# Permissions for the other subcommands. These keys are optional; the values
+# shown are the defaults. Remove the # to change one.
+# add-permission: geysercommands.add
+# list-permission: geysercommands.list
+# remove-permission: geysercommands.remove

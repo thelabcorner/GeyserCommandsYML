@@ -1,0 +1,46 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow'
+}
+
+// Geyser extension for Geyser Standalone, Geyser-BungeeCord, Geyser-Velocity and Geyser-Spigot.
+// The jar is build/libs/GeyserCommands-Extension-<version>.jar.
+
+dependencies {
+    implementation project(':core')
+    // Bundled and relocated: not every Geyser platform provides a YAML library
+    implementation('org.yaml:snakeyaml:2.7')
+
+    compileOnly('org.geysermc.geyser:api:2.13.0-SNAPSHOT')
+
+    testImplementation('org.geysermc.geyser:api:2.13.0-SNAPSHOT')
+    // Geyser keeps the merged Bedrock commands in a fastutil Object2ObjectOpenCustomHashMap
+    testImplementation('it.unimi.dsi:fastutil-core:8.5.19')
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties props
+    filteringCharset = 'UTF-8'
+    filesMatching('extension.yml') {
+        expand props
+    }
+    // The same default commands.yml as the Paper plugin, under a path no other jar uses
+    from(project(':core').file('src/main/resources/commands.yml')) {
+        into 'geysercommands'
+    }
+}
+
+// Only the shaded jar is loadable, so do not build the plain one
+jar {
+    enabled = false
+}
+
+shadowJar {
+    archiveBaseName = 'GeyserCommands-Extension'
+    archiveClassifier = ''
+    relocate('org.yaml.snakeyaml', 'dev.xhue.geyserCommands.extension.lib.snakeyaml')
+    // The Paper plugin's copy; the extension reads geysercommands/commands.yml
+    exclude('commands.yml')
+    exclude('module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/maven/**')
+}
