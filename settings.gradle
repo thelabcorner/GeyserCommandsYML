@@ -2,3 +2,4 @@ rootProject.name = 'GeyserCommands'
 
 // core: Bukkit-free code shared by the Paper plugin (root project) and the Geyser extension
 include 'core'
+include 'geyser-extension'

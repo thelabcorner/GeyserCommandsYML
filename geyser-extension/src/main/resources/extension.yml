@@ -1,0 +1,7 @@
+id: geysercommands
+name: GeyserCommands
+main: dev.xhue.geyserCommands.extension.GeyserCommandsExtension
+# Geyser API version this was built and tested against (Geyser 2.13.0)
+api: 2.13.0
+version: ${version}
+authors: [xhue]
