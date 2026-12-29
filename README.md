@@ -23,7 +23,10 @@ There are two builds. Use **one** of them on a server, never both.
 The extension also runs inside Geyser-Spigot (`plugins/Geyser-Spigot/extensions/`), but on a Paper server the
 plugin is the better choice: it supports LuckPerms group lists and updates players' lists right away.
 
-The extension adds BungeeCord support (issue #1) and Geyser Standalone support (issue #2).
+The extension is the answer to BungeeCord (issue #1) and Geyser Standalone (issue #2) support. **Only Geyser-Spigot
+has been tested so far**, on a local test server: the extension loads there and its commands work. Geyser-BungeeCord,
+Geyser-Velocity and Geyser Standalone load extensions through the same code path in Geyser, but they have not been run
+with this extension, and what a Bedrock player sees on any of them has not been checked with a Bedrock client.
 
 > **Do not install both the plugin and the extension on one server.** Both register `/geysercommands` and both
 > filter the same list. The plugin logs a warning if it finds the extension.
