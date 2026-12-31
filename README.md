@@ -1,13 +1,13 @@
-# GeyserCommands
+# GeyserCommandsYML
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/hero.png"><img src="showcase/svg/hero.svg" width="100%" alt="GeyserCommandsYML gives Bedrock players your command list as chat suggestions."></picture>
 
 Controls which commands Bedrock players (joining through [Geyser](https://geysermc.org)) see in their command
-suggestions. Bedrock's suggestion list gets long and messy with a full Java server's command tree. GeyserCommands
+suggestions. Bedrock's suggestion list gets long and messy with a full Java server's command tree. GeyserCommandsYML
 lets you show Bedrock players a short, curated list instead.
 
 It only hides suggestions. It never blocks a command: use permissions for that. A command is never suggested to a
 player who lacks its permission, or if the server does not have it.
-
-Earlier versions were called GeyserCommandsYML.
 
 ## Which file to use
 
@@ -15,10 +15,10 @@ There are two builds. Use **one** of them on a server, never both.
 
 | Where Geyser runs | Use | Install it in |
 | --- | --- | --- |
-| Paper or Spigot server, with Geyser-Spigot or Floodgate | `GeyserCommands-<version>.jar` (the plugin) | `plugins/` |
-| Geyser-Velocity (proxy) | `GeyserCommands-Extension-<version>.jar` | `plugins/Geyser-Velocity/extensions/` |
-| Geyser-BungeeCord (proxy) | `GeyserCommands-Extension-<version>.jar` | `plugins/Geyser-BungeeCord/extensions/` |
-| Geyser Standalone | `GeyserCommands-Extension-<version>.jar` | the `extensions/` folder next to Geyser's config |
+| Paper or Spigot server, with Geyser-Spigot or Floodgate | `GeyserCommandsYML-<version>.jar` (the plugin) | `plugins/` |
+| Geyser-Velocity (proxy) | `GeyserCommandsYML-Extension-<version>.jar` | `plugins/Geyser-Velocity/extensions/` |
+| Geyser-BungeeCord (proxy) | `GeyserCommandsYML-Extension-<version>.jar` | `plugins/Geyser-BungeeCord/extensions/` |
+| Geyser Standalone | `GeyserCommandsYML-Extension-<version>.jar` | the `extensions/` folder next to Geyser's config |
 
 The extension also runs inside Geyser-Spigot (`plugins/Geyser-Spigot/extensions/`), but on a Paper server the
 plugin is the better choice: it supports LuckPerms group lists and updates players' lists right away.
@@ -30,6 +30,8 @@ with this extension, and what a Bedrock player sees on any of them has not been 
 
 > **Do not install both the plugin and the extension on one server.** Both register `/geysercommands` and both
 > filter the same list. The plugin logs a warning if it finds the extension.
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/mechanic.png"><img src="showcase/svg/mechanic.svg" width="100%" alt="The bedrock-commands list in commands.yml becomes the suggestion rows a Bedrock player sees after joining."></picture>
 
 ### Plugin vs extension
 
@@ -55,7 +57,7 @@ each merged group as a whole.
 ## Configuration
 
 Both builds use the same file formats, so you can copy `config.yml` and `commands.yml` between them. The plugin
-keeps them in `plugins/GeyserCommands/`. The extension keeps them in its data folder, for example
+keeps them in `plugins/GeyserCommandsYML/`. The extension keeps them in its data folder, for example
 `plugins/Geyser-Velocity/extensions/geysercommands/`.
 
 ### config.yml
@@ -68,6 +70,8 @@ keeps them in `plugins/GeyserCommands/`. The extension keeps them in its data fo
 | `bstats` | `true` | Plugin only. Anonymous usage statistics. |
 | `reload-permission` | `geysercommands.reload` | Plugin only. Also the permission of `/geysercommands` itself, so every subcommand needs it. |
 | `add-permission`, `list-permission`, `remove-permission` | `geysercommands.add` / `.list` / `.remove` | Plugin only, optional. |
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/modes.png"><img src="showcase/svg/modes.svg" width="100%" alt="The bedrock-tab-complete modes: yml keeps only commands.yml entries the player may use, all keeps everything permitted minus namespaced duplicates and the ignore list, off changes nothing. The filter only removes."></picture>
 
 ### commands.yml
 
@@ -117,11 +121,19 @@ Aliases on the plugin: `/gcyml`, `/geysercommandsyml`. The extension's commands 
 its id, `/geysercommands`. The plugin's `add` and `remove` keep the comments in `commands.yml`. The extension
 rewrites the file and its comments are lost.
 
-## Upgrading from GeyserCommandsYML
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/compare.png"><img src="showcase/svg/compare.svg" width="100%" alt="A Bedrock player's default command suggestions are replaced by the commands listed in commands.yml."></picture>
 
-The plugin's data folder moved from `plugins/GeyserCommandsYML/` to `plugins/GeyserCommands/`. On first start the
-plugin copies `commands.yml` and `config.yml` over (only if the new folder has no `commands.yml`) and leaves the
-old folder untouched. Remove the old `GeyserCommandsYML` jar.
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/admin.png"><img src="showcase/svg/admin.svg" width="100%" alt="The /geysercommands add, list, remove and reload subcommands, each gated by its own permission node."></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/setup.png"><img src="showcase/svg/setup.svg" width="100%" alt="Install the plugin or the Geyser extension, pick a tab-complete mode and list commands, then reload to update online Bedrock players instantly."></picture>
+
+## Tested environments
+
+- ✅ **Paper 26.4.1** (`runServer` test server) with Java 21+
+- ✅ **Geyser 2.13.0** — plugin via Geyser-Spigot; extension loaded and exercised on Geyser-Spigot
+- ✅ **Floodgate 2.2.5** — softdepend detector (or Geyser-Spigot; either is enough)
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/still/tested.png"><img src="showcase/svg/tested.svg" width="100%" alt="Runs on Paper 26.4.1 with Geyser 2.13.0 and Floodgate 2.2.5; the extension has been tested on Geyser-Spigot so far."></picture>
 
 ## Building
 
@@ -129,8 +141,8 @@ old folder untouched. Remove the old `GeyserCommandsYML` jar.
 gradle build
 ```
 
-- Plugin: `build/libs/GeyserCommands-<version>.jar`
-- Extension: `geyser-extension/build/libs/GeyserCommands-Extension-<version>.jar`
+- Plugin: `build/libs/GeyserCommandsYML-<version>.jar`
+- Extension: `geyser-extension/build/libs/GeyserCommandsYML-Extension-<version>.jar`
 
 Modules: the root project is the Paper plugin, `core` holds the shared Bukkit-free logic (filter, parsing), and
 `geyser-extension` is the Geyser extension.
@@ -138,3 +150,7 @@ Modules: the root project is the Paper plugin, `core` holds the shared Bukkit-fr
 `gradle runServer` starts a local Paper test server with Geyser, Floodgate and LuckPerms. `-PnoLuckPerms` leaves
 LuckPerms out. `-PextensionSmokeTest` leaves the plugin out, so you can test the extension in
 `run/plugins/Geyser-Spigot/extensions/`.
+
+## Assets
+
+The animated panels above are built with [Blockstage](https://github.com/thelabcorner/Blockstage). Sources live in `examples/geysercommandsyml/` there; generated WebP, SVG, stills and Markdown (GitHub/Modrinth variants) are in [showcase/](showcase/), with per-panel sizes and loop checks in `showcase/report.json`.

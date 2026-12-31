@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>GeyserCommandsYML · Blockstage</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f1f2f4;--card:white;--fg:#212329;--border:#dedfe3;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;margin:0}
+body.dark{--bg:#101218;--card:#202329;--fg:#f4f4f5;--border:#343640}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--border)}
+nav,main{width:min(840px,100% - 24px);margin:auto}nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0}strong{margin-right:auto;font-size:18px}
+button,select{border:1px solid var(--border);border-radius:9px;padding:7px 11px;color:inherit;background:var(--card);font:inherit;cursor:pointer}
+main{background:var(--card);padding:20px;margin:20px auto;border-radius:16px;display:grid;gap:20px}
+main.wide,body:has(main.wide) nav{width:min(1640px,100% - 24px)}
+main>*,img{min-width:0;scroll-margin-top:110px;display:block}img{height:auto;max-width:100%}p{display:flex;flex-wrap:wrap;gap:8px;margin:0;justify-content:center}
+@media(max-width:620px){main{padding:8px;gap:12px}strong{width:100%}nav{font-size:13px}}
+</style>
+<body><header><nav><strong>GeyserCommandsYML</strong><select aria-label="Jump to panel"><option value="">Description</option><option value="hero">hero</option><option value="source">source</option><option value="mechanic">mechanic</option><option value="modes">modes</option><option value="compare">compare</option><option value="admin">admin</option><option value="setup">setup</option><option value="tested">tested</option></select>
+<button id="theme">Dark</button><button id="size">Full size</button><button id="motion">Stills</button></nav></header>
+<main><picture><source media="(prefers-reduced-motion: reduce)" srcset="still/hero.png"><img src="webp/hero.webp" width="100%" alt="GeyserCommandsYML gives Bedrock players your command list as chat suggestions, shown on a Bedrock client screen." style="aspect-ratio:1600/640"></picture>
+
+<p align="center">
+  <a href="https://github.com/thelabcorner/GeyserCommandsYML"><img src="webp/source.webp" width="168" alt="Read the GeyserCommandsYML source on GitHub" style="aspect-ratio:336/76"></a>
+</p>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/mechanic.png"><img src="webp/mechanic.webp" width="100%" alt="The bedrock-commands list in commands.yml becomes the suggestion rows a Bedrock player sees after joining." style="aspect-ratio:1600/740"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/modes.png"><img src="webp/modes.webp" width="100%" alt="The bedrock-tab-complete modes: yml keeps only commands.yml entries the player may use, all keeps everything permitted minus namespaced duplicates and the ignore list, off changes nothing. The filter only removes." style="aspect-ratio:1600/600"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/compare.png"><img src="webp/compare.webp" width="100%" alt="A Bedrock player's default command suggestions are replaced by the commands listed in commands.yml." style="aspect-ratio:1600/680"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/admin.png"><img src="webp/admin.webp" width="100%" alt="The /geysercommands add, list, remove and reload subcommands, each gated by its own permission node." style="aspect-ratio:1600/720"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/setup.png"><img src="webp/setup.webp" width="100%" alt="Install the plugin or the Geyser extension, pick a tab-complete mode and list commands, then reload to update online Bedrock players instantly." style="aspect-ratio:1600/556"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="still/tested.png"><img src="webp/tested.webp" width="100%" alt="Runs on Paper 26.4.1 with Geyser 2.13.0 and Floodgate 2.2.5; the extension has been tested on Geyser-Spigot so far." style="aspect-ratio:1600/560"></picture>
+</main>
+<script>
+const $=s=>document.querySelector(s), version='?v='+Date.now();
+const images=[...document.images];
+const names=["hero","source","mechanic","modes","compare","admin","setup","tested"];
+images.forEach((img,i)=>{
+  img.id=names[i];
+  img.src+=version;
+  const source=img.parentElement.querySelector('source');
+  if(source)source.srcset+=version;
+});
+$('select').onchange=e=>{if(e.target.value)document.getElementById(e.target.value).scrollIntoView();else window.scrollTo(0,0)};
+$('#theme').onclick=e=>e.target.textContent=document.body.classList.toggle('dark')?'Light':'Dark';
+$('#size').onclick=e=>e.target.textContent=$('main').classList.toggle('wide')?'Page width':'Full size';
+const motion=$('#motion');
+if(motion){
+  let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const apply=()=>{motion.textContent=still?'Animation':'Stills';document.querySelectorAll('source').forEach(s=>s.media=still?'all':'not all')};
+  apply();motion.onclick=()=>{still=!still;apply()};
+}
+</script></body></html>
