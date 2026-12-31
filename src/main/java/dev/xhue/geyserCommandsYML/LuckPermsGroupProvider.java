@@ -1,6 +1,6 @@
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommandsYML;
 
-import dev.xhue.geyserCommands.core.GroupProvider;
+import dev.xhue.geyserCommandsYML.core.GroupProvider;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.context.ContextManager;

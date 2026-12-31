@@ -1,7 +1,7 @@
-package dev.xhue.geyserCommands.extension;
+package dev.xhue.geyserCommandsYML.extension;
 
-import dev.xhue.geyserCommands.core.CommandLists;
-import dev.xhue.geyserCommands.core.TabCompleteFilter.Mode;
+import dev.xhue.geyserCommandsYML.core.CommandLists;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter.Mode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

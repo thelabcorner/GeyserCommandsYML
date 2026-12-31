@@ -1,8 +1,8 @@
-package dev.xhue.geyserCommands.extension;
+package dev.xhue.geyserCommandsYML.extension;
 
-import dev.xhue.geyserCommands.core.CommandLists;
-import dev.xhue.geyserCommands.core.CommandsYamlWriter;
-import dev.xhue.geyserCommands.core.TabCompleteSettings;
+import dev.xhue.geyserCommandsYML.core.CommandLists;
+import dev.xhue.geyserCommandsYML.core.CommandsYamlWriter;
+import dev.xhue.geyserCommandsYML.core.TabCompleteSettings;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;

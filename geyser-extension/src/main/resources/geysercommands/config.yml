@@ -1,4 +1,4 @@
-# GeyserCommands extension configuration
+# GeyserCommandsYML extension configuration
 # Uses the same keys as the Paper plugin's config.yml, so you can copy settings
 # between them. Keys that only the Paper plugin uses (bstats and the *-permission
 # keys) are ignored here.

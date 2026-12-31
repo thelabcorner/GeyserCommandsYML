@@ -1,9 +1,9 @@
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommandsYML;
 
-import dev.xhue.geyserCommands.core.CommandLists;
-import dev.xhue.geyserCommands.core.GroupProvider;
-import dev.xhue.geyserCommands.core.TabCompleteFilter;
-import dev.xhue.geyserCommands.core.TabCompleteSettings;
+import dev.xhue.geyserCommandsYML.core.CommandLists;
+import dev.xhue.geyserCommandsYML.core.GroupProvider;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter;
+import dev.xhue.geyserCommandsYML.core.TabCompleteSettings;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -17,19 +17,13 @@ import org.geysermc.floodgate.api.FloodgateApi;
 import org.geysermc.geyser.api.GeyserApi;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class GeyserCommands extends JavaPlugin implements Listener {
-    /** The plugin's earlier name. Paper kept its data in plugins/GeyserCommandsYML/. */
-    static final String LEGACY_NAME = "GeyserCommandsYML";
-
+public class GeyserCommandsYML extends JavaPlugin implements Listener {
     /** The Geyser extension's id. Running it next to this plugin filters the same list twice. */
     static final String EXTENSION_ID = "geysercommands";
 
@@ -48,9 +42,6 @@ public class GeyserCommands extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
-        // Must run before anything creates files in the new data folder
-        migrateLegacyDataFolder();
-
         // Create default config if it doesn't exist
         saveDefaultConfig();
 
@@ -83,17 +74,13 @@ public class GeyserCommands extends JavaPlugin implements Listener {
             command.setTabCompleter(handler);
         }
 
-        getLogger().info("GeyserCommands has been enabled!");
+        getLogger().info("GeyserCommandsYML has been enabled!");
         if (!floodgatePresent && !geyserPresent) {
             getLogger().warning("Neither Floodgate nor Geyser-Spigot is enabled, so Bedrock players cannot be detected"
                     + " and their command list will not be changed. Install Floodgate on this server.");
         } else {
             if (floodgatePresent) getLogger().info("Floodgate API detected.");
             if (geyserPresent) getLogger().info("Geyser API detected.");
-        }
-        if (getServer().getPluginManager().getPlugin(LEGACY_NAME) != null) {
-            getLogger().warning("The old " + LEGACY_NAME + " plugin is also installed. It registers the same"
-                    + " command and filters the same list. Remove its jar from the plugins folder.");
         }
         warnIfExtensionInstalled();
     }
@@ -123,7 +110,7 @@ public class GeyserCommands extends JavaPlugin implements Listener {
         }
         try {
             if (GeyserApi.api().extensionManager().extension(EXTENSION_ID) != null) {
-                getLogger().warning("The GeyserCommands Geyser extension is also installed in Geyser-Spigot. Use either"
+                getLogger().warning("The GeyserCommandsYML Geyser extension is also installed in Geyser-Spigot. Use either"
                         + " the plugin or the extension on one server, not both. Remove the extension from"
                         + " plugins/Geyser-Spigot/extensions/.");
             }
@@ -131,56 +118,6 @@ public class GeyserCommands extends JavaPlugin implements Listener {
             if (debugEnabled) {
                 getLogger().warning("Could not check Geyser's extensions: " + e);
             }
-        }
-    }
-
-    /**
-     * One-time copy of commands.yml and config.yml from plugins/GeyserCommandsYML/ to this plugin's data folder.
-     * Runs only when the new folder has no commands.yml and the old folder does. Never overwrites a file and never
-     * changes or deletes anything in the old folder. IO errors are logged and the plugin keeps loading.
-     */
-    private void migrateLegacyDataFolder() {
-        File newFolder = getDataFolder();
-        File oldFolder = new File(newFolder.getParentFile(), LEGACY_NAME);
-        File oldCommands = new File(oldFolder, "commands.yml");
-        File newCommands = new File(newFolder, "commands.yml");
-        if (newCommands.exists() || !oldCommands.isFile()) {
-            return;
-        }
-
-        getLogger().info("Found data from " + LEGACY_NAME + " in " + oldFolder.getPath() + ". Copying it to "
-                + newFolder.getPath() + ".");
-        if (!newFolder.isDirectory() && !newFolder.mkdirs()) {
-            getLogger().warning("Could not create " + newFolder.getPath() + ". Nothing was migrated.");
-            return;
-        }
-
-        List<String> migrated = new ArrayList<>();
-        if (copyIfAbsent(oldCommands, newCommands)) {
-            migrated.add("commands.yml");
-        }
-        File oldConfig = new File(oldFolder, "config.yml");
-        File newConfig = new File(newFolder, "config.yml");
-        if (oldConfig.isFile() && !newConfig.exists() && copyIfAbsent(oldConfig, newConfig)) {
-            migrated.add("config.yml");
-        }
-
-        if (migrated.isEmpty()) {
-            getLogger().warning("Migration from " + LEGACY_NAME + " copied nothing. Default files will be created.");
-        } else {
-            getLogger().info("Migrated " + String.join(" and ", migrated) + " from " + LEGACY_NAME + ". The old folder "
-                    + oldFolder.getPath() + " was left unchanged. You can delete it after checking the new files.");
-        }
-    }
-
-    private boolean copyIfAbsent(File source, File target) {
-        try {
-            // No REPLACE_EXISTING: if the target appeared in the meantime, this throws instead of overwriting it
-            Files.copy(source.toPath(), target.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
-            return true;
-        } catch (IOException | SecurityException e) {
-            getLogger().warning("Could not copy " + source.getPath() + " to " + target.getPath() + ": " + e);
-            return false;
         }
     }
 

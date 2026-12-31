@@ -1,6 +1,6 @@
-package dev.xhue.geyserCommands.core;
+package dev.xhue.geyserCommandsYML.core;
 
-import dev.xhue.geyserCommands.core.TabCompleteFilter.Mode;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter.Mode;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;

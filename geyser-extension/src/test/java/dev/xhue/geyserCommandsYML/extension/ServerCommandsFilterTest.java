@@ -1,6 +1,6 @@
-package dev.xhue.geyserCommands.extension;
+package dev.xhue.geyserCommandsYML.extension;
 
-import dev.xhue.geyserCommands.core.TabCompleteFilter.Mode;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter.Mode;
 import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import org.geysermc.geyser.api.event.java.ServerDefineCommandsEvent;

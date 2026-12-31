@@ -4,7 +4,7 @@ plugins {
 }
 
 // Geyser extension for Geyser Standalone, Geyser-BungeeCord, Geyser-Velocity and Geyser-Spigot.
-// The jar is build/libs/GeyserCommands-Extension-<version>.jar.
+// The jar is build/libs/GeyserCommandsYML-Extension-<version>.jar.
 
 dependencies {
     implementation project(':core')
@@ -37,9 +37,9 @@ jar {
 }
 
 shadowJar {
-    archiveBaseName = 'GeyserCommands-Extension'
+    archiveBaseName = 'GeyserCommandsYML-Extension'
     archiveClassifier = ''
-    relocate('org.yaml.snakeyaml', 'dev.xhue.geyserCommands.extension.lib.snakeyaml')
+    relocate('org.yaml.snakeyaml', 'dev.xhue.geyserCommandsYML.extension.lib.snakeyaml')
     // The Paper plugin's copy; the extension reads geysercommands/commands.yml
     exclude('commands.yml')
     exclude('module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/maven/**')

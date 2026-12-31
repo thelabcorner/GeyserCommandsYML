@@ -1,6 +1,6 @@
-package dev.xhue.geyserCommands.extension;
+package dev.xhue.geyserCommandsYML.extension;
 
-import dev.xhue.geyserCommands.core.TabCompleteFilter;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter;
 import org.geysermc.geyser.api.event.java.ServerDefineCommandsEvent.CommandInfo;
 
 import java.lang.reflect.Field;

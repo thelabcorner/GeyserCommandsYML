@@ -1,4 +1,4 @@
-# GeyserCommands Plugin Configuration
+# GeyserCommandsYML Plugin Configuration
 
 # Debug mode - additional logging information. Also logs, for each Bedrock player,
 # which commands were kept and which commands.yml entries were not sent.

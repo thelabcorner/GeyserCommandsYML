@@ -12,7 +12,7 @@
  *
  * Violations will result in a ban of your plugin and account from bStats.
  */
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommandsYML;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;

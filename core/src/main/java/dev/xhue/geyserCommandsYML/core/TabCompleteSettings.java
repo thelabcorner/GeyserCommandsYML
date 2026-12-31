@@ -1,4 +1,4 @@
-package dev.xhue.geyserCommands.core;
+package dev.xhue.geyserCommandsYML.core;
 
 import java.util.List;
 import java.util.Map;

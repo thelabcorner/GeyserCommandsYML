@@ -1,8 +1,8 @@
-package dev.xhue.geyserCommands.extension;
+package dev.xhue.geyserCommandsYML.extension;
 
-import dev.xhue.geyserCommands.core.CommandLists;
-import dev.xhue.geyserCommands.core.TabCompleteFilter;
-import dev.xhue.geyserCommands.core.TabCompleteSettings;
+import dev.xhue.geyserCommandsYML.core.CommandLists;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter;
+import dev.xhue.geyserCommandsYML.core.TabCompleteSettings;
 import org.geysermc.event.subscribe.Subscribe;
 import org.geysermc.geyser.api.command.Command;
 import org.geysermc.geyser.api.command.CommandSource;
@@ -19,13 +19,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Geyser extension version of GeyserCommands, for platforms where the Paper plugin cannot run: Geyser Standalone,
+ * Geyser extension version of GeyserCommandsYML, for platforms where the Paper plugin cannot run: Geyser Standalone,
  * Geyser-BungeeCord and Geyser-Velocity (it also works on Geyser-Spigot).
  * <p>
  * It filters the commands Geyser is about to send to a Bedrock player, using the same modes and files as the Paper
  * plugin. The Java server has already removed commands the player lacks permission for.
  */
-public class GeyserCommandsExtension implements Extension {
+public class GeyserCommandsYMLExtension implements Extension {
 
     private volatile ExtensionFiles.Loaded state =
             new ExtensionFiles.Loaded(TabCompleteSettings.DEFAULTS, CommandLists.EMPTY);

@@ -97,7 +97,7 @@ tasks {
 }
 
 // -PextensionSmokeTest starts the server without this plugin, to test the Geyser extension on its own.
-// Copy geyser-extension/build/libs/GeyserCommands-Extension-*.jar to run/plugins/Geyser-Spigot/extensions/ first.
+// Copy geyser-extension/build/libs/GeyserCommandsYML-Extension-*.jar to run/plugins/Geyser-Spigot/extensions/ first.
 if (project.hasProperty('extensionSmokeTest')) {
     runPaper {
         disablePluginJarDetection()

@@ -1,4 +1,4 @@
-package dev.xhue.geyserCommands.core;
+package dev.xhue.geyserCommandsYML.core;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

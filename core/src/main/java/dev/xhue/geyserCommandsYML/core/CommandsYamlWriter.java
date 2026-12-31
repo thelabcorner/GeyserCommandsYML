@@ -1,4 +1,4 @@
-package dev.xhue.geyserCommands.core;
+package dev.xhue.geyserCommandsYML.core;
 
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ public final class CommandsYamlWriter {
 
     public static String write(CommandLists lists) {
         StringBuilder out = new StringBuilder();
-        out.append("# GeyserCommands - commands Bedrock players see in command suggestions").append(NL);
+        out.append("# GeyserCommandsYML - commands Bedrock players see in command suggestions").append(NL);
         out.append("# This file was rewritten by /geysercommands add or remove, so earlier comments are gone.").append(NL);
         out.append("# Write commands as players type them, with or without the leading slash.").append(NL);
         out.append(NL);

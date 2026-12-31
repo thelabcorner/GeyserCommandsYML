@@ -1,6 +1,6 @@
-name: GeyserCommands
+name: GeyserCommandsYML
 version: ${version}
-main: dev.xhue.geyserCommands.GeyserCommands
+main: dev.xhue.geyserCommandsYML.GeyserCommandsYML
 api-version: '26.4'
 # Either Floodgate or Geyser-Spigot is enough to detect Bedrock players. Floodgate is
 # the one that works on a backend server behind a proxy that runs Geyser.

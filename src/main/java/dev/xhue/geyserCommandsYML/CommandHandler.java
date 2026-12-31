@@ -1,7 +1,7 @@
-package dev.xhue.geyserCommands;
+package dev.xhue.geyserCommandsYML;
 
-import dev.xhue.geyserCommands.core.CommandLists;
-import dev.xhue.geyserCommands.core.TabCompleteFilter;
+import dev.xhue.geyserCommandsYML.core.CommandLists;
+import dev.xhue.geyserCommandsYML.core.TabCompleteFilter;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,12 +22,12 @@ import java.util.Map;
 import java.util.Optional;
 
 public class CommandHandler implements CommandExecutor, TabCompleter {
-    private final GeyserCommands plugin;
-    private static final String PREFIX = ChatColor.DARK_AQUA + "GeyserCommands " + ChatColor.DARK_GRAY + "| " + ChatColor.RESET;
+    private final GeyserCommandsYML plugin;
+    private static final String PREFIX = ChatColor.DARK_AQUA + "GeyserCommandsYML " + ChatColor.DARK_GRAY + "| " + ChatColor.RESET;
     private static final String NO_PERMISSION = PREFIX + ChatColor.RED + "You don't have permission to use this command.";
     private static final String USAGE = "Usage: /geysercommands <add|list|remove|reload> [args]";
 
-    public CommandHandler(GeyserCommands plugin) {
+    public CommandHandler(GeyserCommandsYML plugin) {
         this.plugin = plugin;
     }
 
